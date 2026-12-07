@@ -1,0 +1,10 @@
+:root {
+  --primary-color: #ff7e00;
+  --secondary-color: #5549e3;
+  --surface-color: #faf6f1;
+  --ink-color: #241d7a;
+  --border-radius-base: 3vw;
+  --border-radius-max: 42px;
+  --container-aspect-ratio: 1.45;
+  --container-max-width: 2560px;
+}

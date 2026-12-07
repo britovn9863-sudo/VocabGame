@@ -1,0 +1,28 @@
+export const JOBS = {
+  title: 'Jobs',
+  items: [
+    { name: 'doctor', image: 'doctor.png' },
+    { name: 'carpenter', image: 'carpenter.png' },
+    { name: 'cashier', image: 'cashier.png' },
+    { name: 'computer technician', image: 'computer-technician.png' },
+    { name: 'dancer', image: 'dancer.png' },
+    { name: 'driver', image: 'driver.png' },
+    { name: 'electrician', image: 'electrician.png' },
+    { name: 'farmer', image: 'farmer.png' },
+    { name: 'firefighter', image: 'firefighter.png' },
+    { name: 'graphic designer', image: 'graphic-designer.png' },
+    { name: 'hairdresser', image: 'hairdresser.png' },
+    { name: 'lumberjack', image: 'lumberjack.png' },
+    { name: 'mailman', image: 'mailman.png' },
+    { name: 'mechanic', image: 'mechanic.png' },
+    { name: 'musician', image: 'musician.png' },
+    { name: 'pilot', image: 'pilot.png' },
+    { name: 'policeman', image: 'policeman.png' },
+    { name: 'politician', image: 'politician.png' },
+    { name: 'receptionist', image: 'receptionist.png' },
+    { name: 'reporter', image: 'reporter.png' },
+    { name: 'scientist', image: 'scientist.png' },
+    { name: 'teacher', image: 'teacher.png' },
+    { name: 'window cleaner', image: 'window-cleaner.png' },
+  ]
+}

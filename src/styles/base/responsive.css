@@ -1,0 +1,32 @@
+/* Orientação vertical (mobile / portrait) */
+@media (orientation: portrait) {
+  body { padding: 1vh; }
+  #game-container {
+    aspect-ratio: 0.7;
+    width: min(95vw, 95vh * 0.7);
+    border-width: clamp(3px, 0.6vw, 6px);
+    border-radius: clamp(16px, 4.3vw, 32px);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 374px) {
+  body { padding: 0.5vh; }
+  #game-container { border-width: 3px; }
+}
+
+/* Orientação horizontal (desktop / landscape) */
+@media (orientation: landscape) {
+  body { padding: 1vh; }
+  #game-container {
+    aspect-ratio: 1.45;
+    width: min(75vw, 85vh * 1.45);
+    max-width: 92vw;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  #game-container {
+    width: min(90vw, 90vh * 1.45);
+    max-width: 90vw;
+  }
+}
