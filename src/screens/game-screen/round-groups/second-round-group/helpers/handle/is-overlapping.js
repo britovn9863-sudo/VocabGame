@@ -1,56 +1,40 @@
 /**
- * Detecta quando uma figura foi solta suficientemente perto/de encontro ao espaço.
- * A área de destino é ligeiramente ampliada e basta uma pequena parte da figura
- * entrar nela. Isso evita exigir que a criança acerte exatamente o centro.
+ * Verifica se um objeto (obj1) se sobrepõe a uma área interna de outro objeto (obj2).
+ *
+ * Esta função é ideal para cenários de "arrastar e soltar", pois permite definir um
+ * preenchimento (padding) no objeto de destino. Isso exige que o objeto arrastado
+ * esteja mais centralizado sobre o alvo para que a colisão seja detectada,
+ * evitando acionamentos acidentais apenas por tocar nas bordas.
+ *
+ * @param {import('pixi.js').DisplayObject} obj1 - O objeto que está sendo movido (ex: o card).
+ * @param {import('pixi.js').DisplayObject} obj2 - O objeto alvo da colisão (ex: o container).
+ * @param {number} [padding=80] - O valor do preenchimento a ser aplicado nas bordas de `obj2`.
+ *                                Um valor maior resulta em uma área de colisão menor e mais central.
+ * @returns {boolean} Retorna `true` se `obj1` estiver sobrepondo a área interna de `obj2`, caso contrário, `false`.
  */
-export function isOverlapping(card, target, minimumOverlap = 0.10) {
-  if (!card || !target || card.destroyed || target.destroyed) return false;
+export function isOverlapping(obj1, obj2, padding = 80) {
+  // 1. Obtém os retângulos delimitadores (bounding boxes) de ambos os objetos.
+  //    Esses retângulos representam a área total que cada objeto ocupa na tela.
+  const bounds1 = obj1.getBounds();
+  const bounds2 = obj2.getBounds();
 
-  const cardBounds = card.getBounds();
-  const targetBounds = target.getBounds();
+  // 2. Calcula as dimensões da área de colisão interna do segundo objeto (obj2).
+  //    O padding é aplicado em ambos os lados (horizontal e vertical),
+  //    reduzindo a área de detecção.
+  const innerBounds2 = {
+    x: bounds2.x + padding,
+    y: bounds2.y + padding,
+    width: bounds2.width - padding * 2,
+    height: bounds2.height - padding * 2,
+  };
 
-  if (!cardBounds.width || !cardBounds.height || !targetBounds.width || !targetBounds.height) {
-    return false;
-  }
-
-  // Amplia a zona de aceitação em 18% de cada lado do espaço visível.
-  const expandX = targetBounds.width * 0.18;
-  const expandY = targetBounds.height * 0.18;
-  const targetLeft = targetBounds.x - expandX;
-  const targetTop = targetBounds.y - expandY;
-  const targetRight = targetBounds.x + targetBounds.width + expandX;
-  const targetBottom = targetBounds.y + targetBounds.height + expandY;
-
-  const overlapWidth = Math.max(
-    0,
-    Math.min(cardBounds.x + cardBounds.width, targetRight) - Math.max(cardBounds.x, targetLeft)
+  // 3. Realiza a verificação de colisão (Axis-Aligned Bounding Box - AABB).
+  //    Compara os limites do primeiro objeto (bounds1) com a área interna
+  //    calculada para o segundo objeto (innerBounds2).
+  return (
+    bounds1.x < innerBounds2.x + innerBounds2.width &&
+    bounds1.x + bounds1.width > innerBounds2.x &&
+    bounds1.y < innerBounds2.y + innerBounds2.height &&
+    bounds1.y + bounds1.height > innerBounds2.y
   );
-  const overlapHeight = Math.max(
-    0,
-    Math.min(cardBounds.y + cardBounds.height, targetBottom) - Math.max(cardBounds.y, targetTop)
-  );
-
-  const overlapArea = overlapWidth * overlapHeight;
-  const cardArea = cardBounds.width * cardBounds.height;
-
-  // 10% da figura dentro da zona ampliada já é suficiente para reconhecer o drop.
-  return cardArea > 0 && overlapArea / cardArea >= minimumOverlap;
-}
-
-/** Retorna a proporção de sobreposição para escolher o alvo mais próximo. */
-export function getOverlapRatio(card, target) {
-  if (!card || !target || card.destroyed || target.destroyed) return 0;
-  const a = card.getBounds();
-  const b = target.getBounds();
-  if (!a.width || !a.height || !b.width || !b.height) return 0;
-
-  const expandX = b.width * 0.18;
-  const expandY = b.height * 0.18;
-  const left = b.x - expandX;
-  const top = b.y - expandY;
-  const right = b.x + b.width + expandX;
-  const bottom = b.y + b.height + expandY;
-  const width = Math.max(0, Math.min(a.x + a.width, right) - Math.max(a.x, left));
-  const height = Math.max(0, Math.min(a.y + a.height, bottom) - Math.max(a.y, top));
-  return (width * height) / (a.width * a.height);
 }

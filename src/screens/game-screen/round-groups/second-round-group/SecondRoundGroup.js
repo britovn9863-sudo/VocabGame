@@ -64,8 +64,6 @@ export class SecondRoundGroup extends Container {
     SecondGroupHelpers.configureOnPointerLeave(this);
 
     await this._changeCardsStyles();
-    // A tela pode ter sido trocada enquanto as imagens/estilos eram preparados.
-    if (this.destroyed) return;
     this._addComponents();
     this._setResponsive();
   }
@@ -93,26 +91,11 @@ export class SecondRoundGroup extends Container {
   }
 
   destroy(options) {
-    if (this._pendingAdvanceTimeout) {
-      clearTimeout(this._pendingAdvanceTimeout);
-      this._pendingAdvanceTimeout = null;
-    }
-    // Finaliza qualquer arrasto ainda ativo antes de destruir os objetos PIXI.
-    (this.selectedCards || []).forEach((card) => {
-      if (card?._dragMoveHandler && this.app?.stage) {
-        this.app.stage.off('pointermove', card._dragMoveHandler);
-        card._dragMoveHandler = null;
-      }
-      if (card?.dragging) {
-        if (card.dragStart) card.position.set(card.dragStart.x, card.dragStart.y);
-        card.dragging = false;
-        card.data = null;
-      }
-    });
     if (this._handleViewPointerLeave && this.app?.view) {
       this.app.view.removeEventListener('pointerleave', this._handleViewPointerLeave);
       this._handleViewPointerLeave = null;
     }
+    if (this.app?.stage) this.app.stage.off('pointermove');
     super.destroy(options);
   }
 

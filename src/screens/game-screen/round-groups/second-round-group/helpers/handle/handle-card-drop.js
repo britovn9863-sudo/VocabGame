@@ -1,5 +1,5 @@
 import * as SecondGroupHelpers from '../second-group-helpers.js';
-import { getOverlapRatio, isOverlapping } from './is-overlapping.js';
+import { isOverlapping } from './is-overlapping.js';
 
 /**
  * Lida com a lógica de quando um card é solto (drop) na tela.
@@ -9,24 +9,16 @@ import { getOverlapRatio, isOverlapping } from './is-overlapping.js';
  * @param {import('../../SecondRoundGroup.js').SecondRoundGroup} secondRoundGroupInstance - A instância do grupo do segundo round.
  */
 export async function handleCardDrop(card, secondRoundGroupInstance) {
-  // Durante o feedback de acerto, qualquer outra figura deve voltar ao início.
-  // Nunca deixamos um card parado no ponto onde foi solto por causa do bloqueio.
-  if (secondRoundGroupInstance.destroyed) return;
-  if (secondRoundGroupInstance._answerTransitionLocked) {
-    if (!card.destroyed) returnCardToStartPosition(card);
-    return;
-  }
+  // Evita novas tentativas enquanto o feedback de acerto fica na tela por 2s.
+  if (secondRoundGroupInstance._answerTransitionLocked) return;
 
   // Ignora se o card já foi acertado para evitar múltiplas interações.
-  if (card.hasHit) {
-    if (!card.destroyed) returnCardToStartPosition(card);
-    return;
-  }
+  if (card.hasHit) return;
 
   // 1. Verifica se o card está sobrepondo ALGUM container.
-  const overlappedRef = secondRoundGroupInstance.containerRefs
-    .filter((ref) => isOverlapping(card, ref.cardContainer))
-    .sort((a, b) => getOverlapRatio(card, b.cardContainer) - getOverlapRatio(card, a.cardContainer))[0];
+  const overlappedRef = secondRoundGroupInstance.containerRefs.find((ref) =>
+    isOverlapping(card, ref.cardContainer)
+  );
 
   // 2. Se sobrepôs um container, verifica se é o correto.
   if (overlappedRef) {
@@ -37,16 +29,12 @@ export async function handleCardDrop(card, secondRoundGroupInstance) {
       // Soltou no container ERRADO: conta o erro e retorna o card.
       await handleIncorrectDrop(card, secondRoundGroupInstance);
 
-      if (!secondRoundGroupInstance.destroyed && !card.destroyed) {
-        returnCardToStartPosition(card);
-      }
+      returnCardToStartPosition(card);
     }
   } else {
     // 3. Se não sobrepôs nenhum container, apenas retorna o card à sua posição.
     // Não emite evento de erro.
-    if (!secondRoundGroupInstance.destroyed && !card.destroyed) {
-      returnCardToStartPosition(card);
-    }
+    returnCardToStartPosition(card);
   }
 }
 
@@ -119,9 +107,7 @@ function updateGameStateOnCorrectDrop(correctCard, secondRoundGroupInstance) {
   secondRoundGroupInstance.emit('correct');
   // O evento 'correct' toca o som imediatamente. A progressao da atividade
   // e feita apos 2 segundos para a crianca perceber o acerto.
-  secondRoundGroupInstance._pendingAdvanceTimeout = setTimeout(() => {
-  secondRoundGroupInstance._pendingAdvanceTimeout = null;
-  if (secondRoundGroupInstance.destroyed) return;
+  setTimeout(() => {
   secondRoundGroupInstance.currentRound++;
   secondRoundGroupInstance.usedNames.push(correctCard.name);
   secondRoundGroupInstance.cardsCorrects++;

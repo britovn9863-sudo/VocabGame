@@ -1,22 +1,21 @@
+import { onDragEnd } from '../card/card-movement/onDragEnd.js';
+
 /**
- * Se o ponteiro sair do canvas durante um arrasto, cancela a ação e devolve
- * a figura ao ponto de origem. A validação de acerto/erro só acontece no drop.
+ * Chamado quando o ponteiro do mouse sai da área da aplicação.
+ * Verifica se algum card está sendo arrastado e finaliza a operação de arrastar,
+ * o que faz com que o card retorne à sua posição original se não for solto em um alvo válido.
+ * @param {object} params - Os parâmetros da função.
+ * @param {Array<import('pixi.js').Sprite>} params.cards - A lista de cards na tela.
+ * @param {import('pixi.js').Application} params.app - A instância da aplicação PIXI.
+ * @param {Function} params.onDrop - A função de callback para quando o card é solto.
  */
-export function onPointerLeave({ cards, app }) {
-  cards.forEach((card) => {
-    if (!card?.dragging) return;
+export function onPointerLeave({ cards, app, onDrop }) {
+  const draggingCard = cards.find((card) => card.dragging);
 
-    if (card.dragStart) {
-      card.position.set(card.dragStart.x, card.dragStart.y);
-    }
-    card.dragging = false;
-    card.data = null;
-    card.cursor = 'pointer';
-
-    if (card._dragMoveHandler) {
-      app.stage.off('pointermove', card._dragMoveHandler);
-      card._dragMoveHandler = null;
-    }
-    card.changeBorderColor(0xfb7302);
-  });
+  if (draggingCard) {
+    // Chama onDragEnd para garantir que todos os eventos e estados sejam limpos corretamente.
+    // onDragEnd, por sua vez, chamará onDrop, que lidará com o retorno do card à posição inicial
+    // se ele não estiver sobre um container válido.
+    onDragEnd({ app, card: draggingCard, onDrop });
+  }
 }
